@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核桃软件 - 智能诊断 - 数据说明</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* 背景光晕效果 */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.3) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            border-radius: 50%;
+            filter: blur(60px);
+            pointer-events: none;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .brand-text {
+            font-size: 1rem;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 1px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: white;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 25px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subsection-title {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .text-content {
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.8;
+            margin-bottom: 20px;
+        }
+
+        .text-content p {
+            margin-bottom: 10px;
+        }
+
+        .text-content ul {
+            margin-left: 20px;
+            margin-bottom: 15px;
+        }
+
+        .text-content li {
+            margin-bottom: 8px;
+        }
+
+        .data-structure {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .data-structure pre {
+            color: rgba(255, 255, 255, 0.8);
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin: 0;
+            overflow-x: auto;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .comparison-table th:first-child {
+            border-radius: 12px 0 0 0;
+        }
+
+        .comparison-table th:last-child {
+            border-radius: 0 12px 0 0;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .highlight-box {
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .highlight-box h4 {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .highlight-box p {
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 50px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 10px 30px rgba(102, 126, 234, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 15px 40px rgba(102, 126, 234, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 16px 50px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 900px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .glass-card {
+                padding: 30px;
+            }
+
+            .comparison-table {
+                font-size: 0.85rem;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="brand">
+                <div class="brand-icon">🏥</div>
+                <div class="brand-text">AI HEALTH</div>
+            </div>
+            <h1>数据说明</h1>
+            <p class="subtitle">训练数据与测试数据的详细解释</p>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">📊 数据概述</h2>
+            <div class="text-content">
+                <p>本系统使用的数据集包含<strong>41种疾病</strong>和<strong>132种症状特征</strong>。数据分为训练数据和测试数据两部分。</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">📝 数据结构</h2>
+            
+            <h3 class="subsection-title">CSV文件格式</h3>
+            <div class="data-structure">
+                <pre>症状1,症状2,症状3,...,症状132,疾病标签
+1,0,1,...,0,真菌感染
+0,1,0,...,1,过敏
+...</pre>
+            </div>
+
+            <div class="highlight-box">
+                <h4>📌 数据说明</h4>
+                <p><strong>前132列</strong>：症状特征（0=无此症状，1=有此症状）<br>
+                <strong>最后1列</strong>：疾病诊断结果（标签）</p>
+            </div>
+
+            <h3 class="subsection-title" style="margin-top: 25px;">示例解读</h3>
+            <div class="data-structure">
+                <pre>1,1,1,0,0,0,...,真菌感染
+↑ ↑ ↑          ↑
+│ │ │          └─ 疾病诊断：真菌感染
+│ │ └─ 有结节性皮疹
+│ └── 有皮疹
+└──── 有瘙痒</pre>
+            </div>
+            <div class="text-content">
+                <p>这行数据表示：患者有<strong>瘙痒</strong>、<strong>皮疹</strong>、<strong>结节性皮疹</strong>等症状，被诊断为<strong>真菌感染</strong>。</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">🔍 训练数据 vs 测试数据</h2>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>对比项</th>
+                        <th>训练数据</th>
+                        <th>测试数据</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>用途</strong></td>
+                        <td>训练机器学习模型</td>
+                        <td>评估模型性能</td>
+                    </tr>
+                    <tr>
+                        <td><strong>使用时机</strong></td>
+                        <td>模型训练阶段</td>
+                        <td>模型评估阶段</td>
+                    </tr>
+                    <tr>
+                        <td><strong>是否参与训练</strong></td>
+                        <td>是，直接参与模型学习</td>
+                        <td>否，保持独立用于验证</td>
+                    </tr>
+                    <tr>
+                        <td><strong>数据特点</strong></td>
+                        <td>包含各种症状组合</td>
+                        <td>模拟真实新病例</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="highlight-box">
+                <h4>💡 为什么要分开？</h4>
+                <p>将数据分为训练集和测试集是为了<strong>防止过拟合</strong>。如果只用训练数据评估，模型可能会"死记硬背"，无法泛化到新数据。测试数据模拟了模型从未见过的真实病例，能真实反映模型的预测能力。</p>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">⚙️ 数据在训练中的使用</h2>
+            
+            <h3 class="subsection-title">1. 训练阶段</h3>
+            <div class="text-content">
+                <pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; color: rgba(255,255,255,0.8); font-family: monospace; font-size: 0.85rem; overflow-x: auto;"># 加载训练数据
+train_data = pd.read_csv('数据/训练数据.csv')
+
+# 分离特征和标签
+X_train = train_data.drop('prognosis', axis=1)
+y_train = train_data['prognosis']
+
+# 训练模型
+model.fit(X_train, y_train)</pre>
+            </div>
+
+            <h3 class="subsection-title" style="margin-top: 25px;">2. 评估阶段</h3>
+            <div class="text-content">
+                <pre style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px; color: rgba(255,255,255,0.8); font-family: monospace; font-size: 0.85rem; overflow-x: auto;"># 加载测试数据
+test_data = pd.read_csv('数据/测试数据.csv')
+
+# 分离特征和标签
+X_test = test_data.drop('prognosis', axis=1)
+y_test = test_data['prognosis']
+
+# 评估模型准确率
+accuracy = model.score(X_test, y_test)
+print(f"模型准确率: {accuracy * 100:.2f}%")</pre>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 class="section-title">📈 数据特点</h2>
+            <div class="text-content">
+                <ul>
+                    <li><strong>症状特征</strong>：132种常见症状，涵盖全身各系统</li>
+                    <li><strong>疾病覆盖</strong>：41种常见疾病，包括传染病、慢性病等</li>
+                    <li><strong>数据平衡</strong>：每种疾病样本数相对均衡</li>
+                    <li><strong>二值特征</strong>：症状用0/1表示，简化模型处理</li>
+                    <li><strong>真实模拟</strong>：基于医学知识构建的症状-疾病关联</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="btn-container">
+            <a href="index.html" class="btn-primary">🏠 返回诊断</a>
+        </div>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,663 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核桃软件 - 游戏中心 - 狼人杀</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #ffffff;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(156, 39, 176, 0.5);
+        }
+        
+        .role-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px 40px;
+            border-radius: 10px;
+            border: 2px solid rgba(156, 39, 176, 0.5);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .role-text {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .player-id {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .log-container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .log-header {
+            padding: 10px 20px;
+            background: rgba(156, 39, 176, 0.3);
+            border-radius: 10px 10px 0 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .log-content {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px 20px;
+        }
+        
+        .log-entry {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.5;
+        }
+        
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        input {
+            padding: 12px 20px;
+            font-size: 1.1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            width: 200px;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            border-color: #9C27B0;
+            box-shadow: 0 0 15px rgba(156, 39, 176, 0.3);
+        }
+        
+        .alive-display {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 20px;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(156, 39, 176, 0.4);
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            background: linear-gradient(135deg, rgba(156, 39, 176, 0.9) 0%, rgba(123, 31, 162, 0.9) 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 36px;
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(156, 39, 176, 0.3);
+        }
+        
+        .back-link:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 
+                0 12px 35px rgba(156, 39, 176, 0.5),
+                0 4px 12px rgba(123, 31, 162, 0.3);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #9C27B0;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(156, 39, 176, 0.5);
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #9C27B0;
+        }
+        
+        .modal-section {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .modal-section h3 {
+            color: #9C27B0;
+            margin-bottom: 10px;
+        }
+        
+        .modal-section ul {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            padding-left: 20px;
+        }
+        
+        .modal-section li {
+            margin: 5px 0;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay" id="rulesModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🐺 狼人杀</h2>
+            
+            <div class="modal-section">
+                <h3>📋 基本规则</h3>
+                <ul>
+                    <li>游戏人数：15人（1狼人，2预言家，3女巫，9平民）</li>
+                    <li>好人阵营：淘汰所有狼人获胜</li>
+                    <li>狼人阵营：淘汰所有神职或所有平民获胜</li>
+                </ul>
+            </div>
+            
+            <div class="modal-section">
+                <h3>🎭 角色能力</h3>
+                <ul>
+                    <li><strong>狼人</strong>：每晚共同击杀一名玩家</li>
+                    <li><strong>预言家</strong>：每晚可以查验一名玩家身份</li>
+                    <li><strong>女巫</strong>：整局游戏可救1人（解药），可毒1人（毒药）</li>
+                    <li><strong>平民</strong>：无特殊能力，通过投票找出狼人</li>
+                </ul>
+            </div>
+            
+            <div class="modal-section">
+                <h3>🎮 游戏流程</h3>
+                <ul>
+                    <li>夜晚阶段：狼人杀人 → 预言家查验 → 女巫行动</li>
+                    <li>白天阶段：发言讨论 → 投票放逐</li>
+                </ul>
+            </div>
+            
+            <button class="btn" onclick="closeModal()" style="margin-top: 20px;">我知道了</button>
+        </div>
+    </div>
+    
+    <h1>🐺 狼人杀</h1>
+    
+    <div class="role-display">
+        <div class="role-text" id="roleText">等待游戏开始...</div>
+        <div class="player-id" id="playerId"></div>
+    </div>
+    
+    <div class="log-container">
+        <div class="log-header">游戏进程</div>
+        <div class="log-content" id="logContent"></div>
+    </div>
+    
+    <div class="input-container">
+        <input type="text" id="inputField" placeholder="输入你的选择">
+        <button class="btn" onclick="processInput()">提交</button>
+    </div>
+    
+    <div class="alive-display" id="aliveDisplay">存活玩家：</div>
+    
+    <div class="controls">
+        <button class="btn" onclick="startNewGame()">开始新游戏</button>
+        <button class="btn" onclick="showModal()">规则说明</button>
+    </div>
+    
+    <a href="index.html" class="back-link">← 返回游戏中心</a>
+    
+    <script>
+        let playerId = null;
+        let playerRoles = {};
+        let playerAlive = {};
+        let gameDay = 1;
+        let witchCure = 1;
+        let witchPoison = 1;
+        let wolfTarget = null;
+        let isPlayerOut = false;
+        let phase = 'start';
+        
+        const roleMap = {1: '狼人', 2: '预言家', 3: '平民', 4: '女巫'};
+        
+        function log(message) {
+            const logContent = document.getElementById('logContent');
+            const day = Math.floor(gameDay / 2) + 1;
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.textContent = `[第 ${day} 天] ${message}`;
+            logContent.appendChild(entry);
+            logContent.scrollTop = logContent.scrollHeight;
+        }
+        
+        function updateAliveDisplay() {
+            const alivePlayers = [];
+            for (let p in playerAlive) {
+                if (playerAlive[p]) {
+                    alivePlayers.push(p);
+                }
+            }
+            document.getElementById('aliveDisplay').textContent = '存活玩家：' + alivePlayers.join(' ');
+        }
+        
+        function startNewGame() {
+            playerId = Math.floor(Math.random() * 15) + 1;
+            
+            const indexes = [];
+            for (let i = 1; i <= 15; i++) {
+                indexes.push(i);
+            }
+            for (let i = indexes.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [indexes[i], indexes[j]] = [indexes[j], indexes[i]];
+            }
+            
+            const roles = [1, 2, 2, 4, 4, 4, 3, 3, 3, 3, 3, 3, 3, 3, 3];
+            for (let i = 0; i < indexes.length; i++) {
+                playerRoles[indexes[i]] = roleMap[roles[i]];
+                playerAlive[indexes[i]] = true;
+            }
+            
+            const roleText = `玩家编号：${playerId}\n身份：${playerRoles[playerId]}`;
+            document.getElementById('roleText').textContent = roleText;
+            document.getElementById('playerId').textContent = '';
+            document.getElementById('logContent').innerHTML = '';
+            
+            gameDay = 1;
+            witchCure = 1;
+            witchPoison = 1;
+            wolfTarget = null;
+            isPlayerOut = false;
+            
+            log('====== 游戏开始 ======');
+            updateAliveDisplay();
+            startNightPhase();
+        }
+        
+        function startNightPhase() {
+            phase = 'night';
+            log('=== 夜晚阶段 ===');
+            updateAliveDisplay();
+            
+            if (isPlayerOut) {
+                log('（你已出局，自动跳过夜晚阶段）');
+                aiNightActions();
+                return;
+            }
+            
+            const role = playerRoles[playerId];
+            if (role === '狼人') {
+                log('请选择要击杀的玩家编号：');
+            } else if (role === '预言家') {
+                log('请选择要查验的玩家编号：');
+            } else if (role === '女巫') {
+                log(`剩余药剂：[解药×${witchCure}] [毒药×${witchPoison}]`);
+                log('请选择行动（1-救人 2-毒人 3-跳过）：');
+            } else {
+                log('平民请闭眼休息...');
+                setTimeout(() => {
+                    aiNightActions();
+                    proceedToDay();
+                }, 1000);
+            }
+        }
+        
+        function processInput() {
+            const input = document.getElementById('inputField').value;
+            document.getElementById('inputField').value = '';
+            
+            if (!input) return;
+            
+            try {
+                if (phase === 'night') {
+                    handleNightAction(input);
+                } else if (phase === 'day') {
+                    handleDayVote(input);
+                }
+            } catch (e) {
+                log(`输入错误：${e}`);
+            }
+        }
+        
+        function handleNightAction(cmd) {
+            const role = playerRoles[playerId];
+            const validPlayers = [];
+            for (let p in playerAlive) {
+                if (playerAlive[p]) {
+                    validPlayers.push(p);
+                }
+            }
+            
+            if (role === '狼人') {
+                if (!validPlayers.includes(cmd)) {
+                    throw new Error('无效的玩家编号');
+                }
+                wolfTarget = parseInt(cmd);
+                log(`狼人选择击杀 ${cmd}号玩家`);
+            } else if (role === '预言家') {
+                if (!validPlayers.includes(cmd)) {
+                    throw new Error('无效的玩家编号');
+                }
+                const identity = playerRoles[parseInt(cmd)];
+                log(`查验结果：${cmd}号玩家是${identity}`);
+            } else if (role === '女巫') {
+                if (cmd !== '1' && cmd !== '2' && cmd !== '3') {
+                    throw new Error('请输入1-3的数字选择');
+                }
+                if (cmd === '1' && witchCure) {
+                    if (wolfTarget) {
+                        playerAlive[wolfTarget] = true;
+                        log(`女巫使用解药救了 ${wolfTarget} 号玩家`);
+                    }
+                    witchCure = 0;
+                } else if (cmd === '2' && witchPoison) {
+                    const targets = [];
+                    for (let p in playerAlive) {
+                        if (playerAlive[p] && p !== playerId) {
+                            targets.push(p);
+                        }
+                    }
+                    if (targets.length > 0) {
+                        const target = parseInt(targets[Math.floor(Math.random() * targets.length)]);
+                        playerAlive[target] = false;
+                        log(`女巫使用毒药毒死了 ${target} 号玩家`);
+                    }
+                    witchPoison = 0;
+                } else if (cmd === '3') {
+                    log('女巫选择跳过行动');
+                }
+            }
+            
+            aiNightActions();
+            proceedToDay();
+        }
+        
+        function aiNightActions() {
+            if (!wolfTarget) {
+                const wolves = [];
+                for (let p in playerRoles) {
+                    if (playerRoles[p] === '狼人' && playerAlive[p]) {
+                        wolves.push(p);
+                    }
+                }
+                if (wolves.length > 0) {
+                    const validTargets = [];
+                    for (let p in playerAlive) {
+                        if (playerAlive[p] && !wolves.includes(p)) {
+                            validTargets.push(p);
+                        }
+                    }
+                    if (validTargets.length > 0) {
+                        wolfTarget = parseInt(validTargets[Math.floor(Math.random() * validTargets.length)]);
+                        log(`AI 狼人选择击杀 ${wolfTarget} 号玩家`);
+                    }
+                }
+            }
+            
+            const seers = [];
+            for (let p in playerRoles) {
+                if (playerRoles[p] === '预言家' && playerAlive[p]) {
+                    seers.push(p);
+                }
+            }
+            for (let seer of seers) {
+                const validTargets = [];
+                for (let p in playerAlive) {
+                    if (playerAlive[p] && p !== seer) {
+                        validTargets.push(p);
+                    }
+                }
+                if (validTargets.length > 0) {
+                    const target = parseInt(validTargets[Math.floor(Math.random() * validTargets.length)]);
+                    const identity = playerRoles[target];
+                    log(`AI 预言家查验 ${target} 号玩家，结果是 ${identity}`);
+                }
+            }
+            
+            const witches = [];
+            for (let p in playerRoles) {
+                if (playerRoles[p] === '女巫' && playerAlive[p]) {
+                    witches.push(p);
+                }
+            }
+            for (let witch of witches) {
+                if (witchCure && wolfTarget && Math.random() < 0.5) {
+                    playerAlive[wolfTarget] = true;
+                    log(`AI 女巫使用解药救了 ${wolfTarget} 号玩家`);
+                    witchCure = 0;
+                }
+                if (witchPoison) {
+                    const validTargets = [];
+                    for (let p in playerAlive) {
+                        if (playerAlive[p] && p !== witch) {
+                            validTargets.push(p);
+                        }
+                    }
+                    if (validTargets.length > 0 && Math.random() < 0.3) {
+                        const target = parseInt(validTargets[Math.floor(Math.random() * validTargets.length)]);
+                        playerAlive[target] = false;
+                        log(`AI 女巫使用毒药毒死了 ${target} 号玩家`);
+                        witchPoison = 0;
+                    }
+                }
+            }
+            
+            if (wolfTarget && !playerAlive[wolfTarget]) {
+                playerAlive[wolfTarget] = false;
+                log(`${wolfTarget} 号玩家死亡`);
+                if (wolfTarget === playerId) {
+                    isPlayerOut = true;
+                }
+            } else if (wolfTarget) {
+                playerAlive[wolfTarget] = true;
+            }
+        }
+        
+        function proceedToDay() {
+            gameDay++;
+            phase = 'day';
+            log('=== 白天阶段 ===');
+            updateAliveDisplay();
+            
+            if (isPlayerOut) {
+                log('（你已出局，自动跳过投票阶段）');
+                aiDayVote();
+            } else {
+                log('请开始讨论并输入要投票的玩家编号：');
+            }
+        }
+        
+        function handleDayVote(cmd) {
+            const validPlayers = [];
+            for (let p in playerAlive) {
+                if (playerAlive[p] && p !== playerId) {
+                    validPlayers.push(p);
+                }
+            }
+            if (!validPlayers.includes(cmd)) {
+                throw new Error('无效的玩家编号');
+            }
+            const target = parseInt(cmd);
+            log(`你投票给了 ${target} 号玩家`);
+            aiDayVote(target);
+        }
+        
+        function aiDayVote(playerVote = null) {
+            const votes = {};
+            const alivePlayers = [];
+            for (let p in playerAlive) {
+                if (playerAlive[p]) {
+                    alivePlayers.push(p);
+                }
+            }
+            
+            for (let player of alivePlayers) {
+                if (player === playerId) {
+                    if (playerVote) {
+                        votes[playerVote] = (votes[playerVote] || 0) + 1;
+                    }
+                    continue;
+                }
+                const validTargets = [];
+                for (let p of alivePlayers) {
+                    if (p !== player) {
+                        validTargets.push(p);
+                    }
+                }
+                if (validTargets.length > 0) {
+                    const target = parseInt(validTargets[Math.floor(Math.random() * validTargets.length)]);
+                    votes[target] = (votes[target] || 0) + 1;
+                    log(`AI 玩家 ${player} 投票给了 ${target} 号玩家`);
+                }
+            }
+            
+            if (Object.keys(votes).length > 0) {
+                let maxVotes = 0;
+                for (let v in votes) {
+                    if (votes[v] > maxVotes) {
+                        maxVotes = votes[v];
+                    }
+                }
+                const votedPlayers = [];
+                for (let v in votes) {
+                    if (votes[v] === maxVotes) {
+                        votedPlayers.push(parseInt(v));
+                    }
+                }
+                if (votedPlayers.length === 1) {
+                    const votedOut = votedPlayers[0];
+                    playerAlive[votedOut] = false;
+                    log(`${votedOut} 号玩家被投票出局，身份是 ${playerRoles[votedOut]}`);
+                    if (votedOut === playerId) {
+                        isPlayerOut = true;
+                    }
+                } else {
+                    log('投票出现平局，无人出局');
+                }
+            }
+            
+            if (!checkGameOver()) {
+                setTimeout(() => startNightPhase(), 1000);
+            }
+        }
+        
+        function checkGameOver() {
+            const aliveRoles = [];
+            for (let p in playerAlive) {
+                if (playerAlive[p]) {
+                    aliveRoles.push(playerRoles[p]);
+                }
+            }
+            
+            if (!aliveRoles.includes('狼人')) {
+                alert('好人阵营胜利！');
+                document.getElementById('roleText').textContent = '等待游戏开始...';
+                return true;
+            } else if ((!aliveRoles.includes('预言家') && !aliveRoles.includes('女巫')) || !aliveRoles.includes('平民')) {
+                alert('狼人阵营胜利！');
+                document.getElementById('roleText').textContent = '等待游戏开始...';
+                return true;
+            }
+            return false;
+        }
+        
+        function showModal() {
+            document.getElementById('rulesModal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('rulesModal').classList.add('hidden');
+        }
+        
+        document.getElementById('inputField').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                processInput();
+            }
+        });
+    </script>
+</body>
+</html>
+

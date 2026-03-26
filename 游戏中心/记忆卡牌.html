@@ -1,0 +1,399 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核桃软件 - 游戏中心 - 记忆卡牌</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #ffffff;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 20px rgba(76, 175, 80, 0.5);
+        }
+        
+        .header {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            align-items: center;
+        }
+        
+        .info-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 25px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 1.3rem;
+        }
+        
+        #gameBoard {
+            display: grid;
+            grid-template-columns: repeat(4, 80px);
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(76, 175, 80, 0.3);
+        }
+        
+        .card {
+            width: 80px;
+            height: 80px;
+            border-radius: 10px;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            border-radius: 10px;
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+        }
+        
+        .card-back::after {
+            content: '❓';
+            font-size: 40px;
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #fff 0%, #e0e0e0 100%);
+            transform: rotateY(180deg);
+        }
+        
+        .card.matched .card-inner {
+            transform: rotateY(180deg);
+            animation: pulse 0.5s ease;
+        }
+        
+        @keyframes pulse {
+            0% { transform: rotateY(180deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(180deg) scale(1); }
+        }
+        
+        .controls {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.4);
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.9) 0%, rgba(67, 160, 71, 0.9) 100%);
+            color: white;
+            text-decoration: none;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 14px 36px;
+            border-radius: 16px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+        
+        .back-link:hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 
+                0 12px 35px rgba(76, 175, 80, 0.5),
+                0 4px 12px rgba(67, 160, 71, 0.3);
+        }
+        
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border: 2px solid #4CAF50;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(76, 175, 80, 0.5);
+        }
+        
+        .modal-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+        
+        .modal-section {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .modal-section h3 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        
+        .modal-section ul {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            padding-left: 20px;
+        }
+        
+        .modal-section li {
+            margin: 5px 0;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="modal-overlay" id="rulesModal">
+        <div class="modal-content">
+            <h2 class="modal-title">🃏 记忆卡牌</h2>
+            
+            <div class="modal-section">
+                <h3>📋 游戏规则</h3>
+                <ul>
+                    <li>游戏中有16张卡牌（8对不同图案）</li>
+                    <li>每次只能翻开两张卡牌</li>
+                    <li>翻开相同的卡牌则配对成功</li>
+                    <li>翻错了卡牌会自动翻回去</li>
+                    <li>找出所有配对完成游戏</li>
+                </ul>
+            </div>
+            
+            <div class="modal-section">
+                <h3>🎮 操作说明</h3>
+                <ul>
+                    <li>点击任意卡牌翻开</li>
+                    <li>记住卡牌的位置</li>
+                    <li>用最少的步数找出所有配对</li>
+                    <li>点击"重新开始"按钮重置游戏</li>
+                </ul>
+            </div>
+            
+            <button class="btn" onclick="closeModal()" style="margin-top: 20px;">我知道了</button>
+        </div>
+    </div>
+    
+    <h1>🃏 记忆卡牌</h1>
+    
+    <div class="header">
+        <div class="info-box">步数: <span id="moves">0</span></div>
+        <div class="info-box">配对: <span id="pairs">0</span>/8</div>
+    </div>
+    
+    <div id="gameBoard"></div>
+    
+    <div class="controls">
+        <button class="btn" onclick="resetGame()">重新开始</button>
+        <button class="btn" onclick="showModal()">规则说明</button>
+    </div>
+    
+    <a href="index.html" class="back-link">← 返回游戏中心</a>
+    
+    <script>
+        const EMOJIS = ['🎈', '🎨', '🎭', '🎪', '🎯', '🎲', '🎸', '🎹'];
+        
+        let cards = [];
+        let flippedCards = [];
+        let moves = 0;
+        let pairs = 0;
+        let canFlip = true;
+        
+        function initGame() {
+            cards = [];
+            flippedCards = [];
+            moves = 0;
+            pairs = 0;
+            canFlip = true;
+            
+            document.getElementById('moves').textContent = '0';
+            document.getElementById('pairs').textContent = '0';
+            
+            const cardValues = [...EMOJIS, ...EMOJIS];
+            for (let i = cardValues.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardValues[i], cardValues[j]] = [cardValues[j], cardValues[i]];
+            }
+            
+            cards = cardValues.map((value, index) => ({
+                id: index,
+                value,
+                flipped: false,
+                matched: false
+            }));
+            
+            drawBoard();
+        }
+        
+        function drawBoard() {
+            const boardElement = document.getElementById('gameBoard');
+            boardElement.innerHTML = '';
+            
+            cards.forEach((card, index) => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card';
+                if (card.flipped) cardDiv.classList.add('flipped');
+                if (card.matched) cardDiv.classList.add('matched');
+                
+                cardDiv.innerHTML = `
+                    <div class="card-inner">
+                        <div class="card-face card-back"></div>
+                        <div class="card-face card-front">${card.value}</div>
+                    </div>
+                `;
+                
+                cardDiv.addEventListener('click', () => flipCard(index));
+                boardElement.appendChild(cardDiv);
+            });
+        }
+        
+        function flipCard(index) {
+            if (!canFlip) return;
+            if (cards[index].flipped) return;
+            if (cards[index].matched) return;
+            if (flippedCards.length >= 2) return;
+            
+            cards[index].flipped = true;
+            flippedCards.push(index);
+            
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('moves').textContent = moves;
+                checkMatch();
+            }
+            
+            drawBoard();
+        }
+        
+        function checkMatch() {
+            canFlip = false;
+            const [first, second] = flippedCards;
+            
+            if (cards[first].value === cards[second].value) {
+                pairs++;
+                document.getElementById('pairs').textContent = pairs;
+                cards[first].matched = true;
+                cards[second].matched = true;
+                
+                if (pairs === EMOJIS.length) {
+                    setTimeout(() => {
+                        alert(`🎉 恭喜！你在 ${moves} 步内完成了！`);
+                    }, 500);
+                }
+                
+                flippedCards = [];
+                canFlip = true;
+                drawBoard();
+            } else {
+                setTimeout(() => {
+                    cards[first].flipped = false;
+                    cards[second].flipped = false;
+                    flippedCards = [];
+                    canFlip = true;
+                    drawBoard();
+                }, 1000);
+            }
+        }
+        
+        function resetGame() {
+            initGame();
+        }
+        
+        function showModal() {
+            document.getElementById('rulesModal').classList.remove('hidden');
+        }
+        
+        function closeModal() {
+            document.getElementById('rulesModal').classList.add('hidden');
+        }
+        
+        initGame();
+    </script>
+</body>
+</html>
+

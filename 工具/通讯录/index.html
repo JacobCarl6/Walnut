@@ -1,0 +1,804 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>核桃软件 - 工具 - 通讯录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+        background: rgba(0, 0, 0, 0.8);
+            border-radius: 4px;
+            transition: background 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 0, 0, 1);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #ffffff;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.15) 0%, transparent 70%);
+            top: -200px;
+            right: -200px;
+            animation: float 8s ease-in-out infinite;
+        }
+        
+        body::after {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(118, 75, 162, 0.15) 0%, transparent 70%);
+            bottom: -150px;
+            left: -150px;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(30px, -30px) scale(1.1); }
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 
+                0 25px 60px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 35px;
+            color: #ffffff;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+            position: relative;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 70px;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2, #4ecdc4);
+            border-radius: 2px;
+        }
+        
+        .stats {
+            text-align: center;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+        
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px) scale(1.01);
+        }
+        
+        .btn.danger {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.9) 0%, rgba(238, 90, 82, 0.9) 100%);
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .btn.danger:hover {
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.6);
+        }
+        
+        .btn.success {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.9) 0%, rgba(69, 183, 209, 0.9) 100%);
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .btn.success:hover {
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.6);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        
+        .search-box input {
+            flex: 1;
+            max-width: 300px;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .search-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .contact-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .contact-table th,
+        .contact-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .contact-table th {
+            background: rgba(102, 126, 234, 0.3);
+            font-weight: 600;
+            color: #ffffff;
+        }
+        
+        .contact-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .contact-table tr.selected {
+            background: rgba(102, 126, 234, 0.2);
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        /* 模态框样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            text-align: center;
+            color: #ffffff;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .radio-group input[type="radio"] {
+            width: auto;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 25px;
+        }
+        
+        .back-button {
+            margin-top: 35px;
+            text-align: center;
+        }
+        
+        .btn.back {
+            background: linear-gradient(135deg, rgba(108, 117, 125, 0.9) 0%, rgba(90, 98, 104, 0.9) 100%);
+            border: none;
+            padding: 12px 32px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 15px;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .btn.back:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 8px 30px rgba(108, 117, 125, 0.6);
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .toast.show {
+            transform: translateX(0);
+        }
+        
+        .toast.success {
+            background: linear-gradient(135deg, rgba(78, 205, 196, 0.95) 0%, rgba(69, 183, 209, 0.95) 100%);
+        }
+        
+        .toast.error {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.95) 0%, rgba(238, 90, 82, 0.95) 100%);
+        }
+        
+        .toast.warning {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.95) 0%, rgba(255, 152, 0, 0.95) 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>通讯录</h1>
+        
+        <div class="stats" id="stats">当前共有 0 位联系人 (最多 1000 位)</div>
+        
+        <div class="button-group">
+            <button class="btn success" onclick="openAddModal()">添加联系人</button>
+            <button class="btn" onclick="showAllContacts()">显示所有</button>
+            <button class="btn" onclick="openFindModal()">查找联系人</button>
+            <button class="btn danger" onclick="deleteSelected()">删除选中</button>
+            <button class="btn danger" onclick="clearAllContacts()">清空通讯录</button>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="输入姓名搜索..." onkeyup="handleSearch(event)">
+            <button class="btn" onclick="searchContact()">搜索</button>
+        </div>
+        
+        <table class="contact-table">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>年龄</th>
+                    <th>电话</th>
+                    <th>地址</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody id="contactTableBody">
+                <tr>
+                    <td colspan="6" class="empty-message">暂无联系人，请点击"添加联系人"按钮添加</td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <div class="back-button">
+            <a href="../index.html" class="btn back">返回工具</a>
+        </div>
+    </div>
+    
+    <!-- 添加/编辑联系人模态框 -->
+    <div class="modal" id="contactModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">添加联系人</div>
+            <form id="contactForm">
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" id="nameInput" required placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <div class="radio-group">
+                        <label>
+                            <input type="radio" name="gender" value="1" checked> 男
+                        </label>
+                        <label>
+                            <input type="radio" name="gender" value="2"> 女
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="number" id="ageInput" required placeholder="请输入年龄" min="1" max="150">
+                </div>
+                <div class="form-group">
+                    <label>电话</label>
+                    <input type="tel" id="phoneInput" required placeholder="请输入电话号码">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <input type="text" id="addrInput" required placeholder="请输入地址">
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn" onclick="closeModal()">取消</button>
+                    <button type="submit" class="btn success">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- 查找联系人模态框 -->
+    <div class="modal" id="findModal">
+        <div class="modal-content">
+            <div class="modal-header">查找联系人</div>
+            <div class="form-group">
+                <label>请输入姓名</label>
+                <input type="text" id="findNameInput" placeholder="输入要查找的姓名">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeFindModal()">取消</button>
+                <button class="btn success" onclick="findContact()">查找</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 联系人详情模态框 -->
+    <div class="modal" id="detailModal">
+        <div class="modal-content">
+            <div class="modal-header">联系人详情</div>
+            <div id="detailContent"></div>
+            <div class="modal-buttons">
+                <button class="btn" onclick="closeDetailModal()">关闭</button>
+                <button class="btn success" onclick="editFromDetail()">编辑</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast 提示 -->
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        // 数据存储
+        let contacts = [];
+        let selectedIndex = -1;
+        let editingIndex = -1;
+        let currentDetailIndex = -1;
+        const MAX_CONTACTS = 1000;
+        
+        // 从 localStorage 加载数据
+        function loadContacts() {
+            const saved = localStorage.getItem('contacts');
+            if (saved) {
+                contacts = JSON.parse(saved);
+            }
+            updateTable();
+            updateStats();
+        }
+        
+        // 保存到 localStorage
+        function saveContacts() {
+            localStorage.setItem('contacts', JSON.stringify(contacts));
+        }
+        
+        // 更新统计
+        function updateStats() {
+            document.getElementById('stats').textContent = 
+                `当前共有 ${contacts.length} 位联系人 (最多 ${MAX_CONTACTS} 位)`;
+        }
+        
+        // 更新表格
+        function updateTable() {
+            const tbody = document.getElementById('contactTableBody');
+            
+            if (contacts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-message">暂无联系人，请点击"添加联系人"按钮添加</td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = contacts.map((contact, index) => `
+                <tr class="${index === selectedIndex ? 'selected' : ''}" onclick="selectContact(${index})">
+                    <td>${contact.name}</td>
+                    <td>${contact.sex === 1 ? '男' : '女'}</td>
+                    <td>${contact.age}</td>
+                    <td>${contact.phone}</td>
+                    <td>${contact.addr}</td>
+                    <td>
+                        <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="event.stopPropagation(); viewContact(${index})">查看</button>
+                        <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="event.stopPropagation(); openEditModal(${index})">编辑</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        // 选择联系人
+        function selectContact(index) {
+            selectedIndex = index;
+            updateTable();
+        }
+        
+        // 显示提示
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 打开添加模态框
+        function openAddModal() {
+            if (contacts.length >= MAX_CONTACTS) {
+                showToast('通讯录已满！', 'error');
+                return;
+            }
+            editingIndex = -1;
+            document.getElementById('modalTitle').textContent = '添加联系人';
+            document.getElementById('contactForm').reset();
+            document.getElementById('contactModal').classList.add('active');
+        }
+        
+        // 打开编辑模态框
+        function openEditModal(index) {
+            editingIndex = index;
+            const contact = contacts[index];
+            document.getElementById('modalTitle').textContent = '编辑联系人';
+            document.getElementById('nameInput').value = contact.name;
+            document.querySelector(`input[name="gender"][value="${contact.sex}"]`).checked = true;
+            document.getElementById('ageInput').value = contact.age;
+            document.getElementById('phoneInput').value = contact.phone;
+            document.getElementById('addrInput').value = contact.addr;
+            document.getElementById('contactModal').classList.add('active');
+        }
+        
+        // 关闭模态框
+        function closeModal() {
+            document.getElementById('contactModal').classList.remove('active');
+        }
+        
+        // 保存联系人
+        document.getElementById('contactForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const contact = {
+                name: document.getElementById('nameInput').value.trim(),
+                sex: parseInt(document.querySelector('input[name="gender"]:checked').value),
+                age: parseInt(document.getElementById('ageInput').value),
+                phone: document.getElementById('phoneInput').value.trim(),
+                addr: document.getElementById('addrInput').value.trim()
+            };
+            
+            // 检查姓名是否已存在（添加时）
+            if (editingIndex === -1) {
+                const exists = contacts.some(c => c.name === contact.name);
+                if (exists) {
+                    showToast('该姓名已存在！', 'error');
+                    return;
+                }
+                contacts.push(contact);
+                showToast('联系人添加成功！');
+            } else {
+                // 编辑时检查是否与其他联系人重名
+                const exists = contacts.some((c, i) => c.name === contact.name && i !== editingIndex);
+                if (exists) {
+                    showToast('该姓名已存在！', 'error');
+                    return;
+                }
+                contacts[editingIndex] = contact;
+                showToast('联系人修改成功！');
+            }
+            
+            saveContacts();
+            updateTable();
+            updateStats();
+            closeModal();
+        });
+        
+        // 显示所有联系人
+        function showAllContacts() {
+            updateTable();
+            showToast(`共显示 ${contacts.length} 位联系人`);
+        }
+        
+        // 打开查找模态框
+        function openFindModal() {
+            document.getElementById('findNameInput').value = '';
+            document.getElementById('findModal').classList.add('active');
+        }
+        
+        // 关闭查找模态框
+        function closeFindModal() {
+            document.getElementById('findModal').classList.remove('active');
+        }
+        
+        // 查找联系人
+        function findContact() {
+            const name = document.getElementById('findNameInput').value.trim();
+            if (!name) {
+                showToast('请输入姓名！', 'warning');
+                return;
+            }
+            
+            const index = contacts.findIndex(c => c.name === name);
+            if (index !== -1) {
+                selectedIndex = index;
+                updateTable();
+                closeFindModal();
+                showToast('已找到并选中联系人');
+                // 滚动到选中行
+                setTimeout(() => {
+                    const rows = document.querySelectorAll('.contact-table tbody tr');
+                    if (rows[index]) {
+                        rows[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }, 100);
+            } else {
+                showToast('联系人不存在！', 'error');
+            }
+        }
+        
+        // 搜索框处理
+        function handleSearch(event) {
+            if (event.key === 'Enter') {
+                searchContact();
+            }
+        }
+        
+        // 搜索联系人
+        function searchContact() {
+            const keyword = document.getElementById('searchInput').value.trim();
+            if (!keyword) {
+                updateTable();
+                return;
+            }
+            
+            const filtered = contacts.filter(c => 
+                c.name.includes(keyword) || 
+                c.phone.includes(keyword) ||
+                c.addr.includes(keyword)
+            );
+            
+            const tbody = document.getElementById('contactTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-message">未找到匹配的联系人</td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = filtered.map((contact, index) => {
+                    const realIndex = contacts.indexOf(contact);
+                    return `
+                        <tr class="${realIndex === selectedIndex ? 'selected' : ''}" onclick="selectContact(${realIndex})">
+                            <td>${contact.name}</td>
+                            <td>${contact.sex === 1 ? '男' : '女'}</td>
+                            <td>${contact.age}</td>
+                            <td>${contact.phone}</td>
+                            <td>${contact.addr}</td>
+                            <td>
+                                <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="event.stopPropagation(); viewContact(${realIndex})">查看</button>
+                                <button class="btn" style="padding: 6px 12px; font-size: 12px;" onclick="event.stopPropagation(); openEditModal(${realIndex})">编辑</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            showToast(`找到 ${filtered.length} 个匹配结果`);
+        }
+        
+        // 删除选中的联系人
+        function deleteSelected() {
+            if (selectedIndex === -1) {
+                showToast('请先选择要删除的联系人！', 'warning');
+                return;
+            }
+            
+            if (confirm(`确定要删除联系人 "${contacts[selectedIndex].name}" 吗？`)) {
+                contacts.splice(selectedIndex, 1);
+                selectedIndex = -1;
+                saveContacts();
+                updateTable();
+                updateStats();
+                showToast('联系人删除成功！');
+            }
+        }
+        
+        // 清空所有联系人
+        function clearAllContacts() {
+            if (contacts.length === 0) {
+                showToast('通讯录已经是空的！', 'warning');
+                return;
+            }
+            
+            if (confirm('确定要清空所有联系人吗？此操作不可恢复！')) {
+                contacts = [];
+                selectedIndex = -1;
+                saveContacts();
+                updateTable();
+                updateStats();
+                showToast('通讯录已清空！');
+            }
+        }
+        
+        // 查看联系人详情
+        function viewContact(index) {
+            currentDetailIndex = index;
+            const contact = contacts[index];
+            document.getElementById('detailContent').innerHTML = `
+                <div class="form-group">
+                    <label>姓名</label>
+                    <input type="text" value="${contact.name}" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+                <div class="form-group">
+                    <label>性别</label>
+                    <input type="text" value="${contact.sex === 1 ? '男' : '女'}" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="text" value="${contact.age}" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+                <div class="form-group">
+                    <label>电话</label>
+                    <input type="text" value="${contact.phone}" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+                <div class="form-group">
+                    <label>地址</label>
+                    <input type="text" value="${contact.addr}" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+            `;
+            document.getElementById('detailModal').classList.add('active');
+        }
+        
+        // 关闭详情模态框
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+        
+        // 从详情页编辑
+        function editFromDetail() {
+            closeDetailModal();
+            openEditModal(currentDetailIndex);
+        }
+        
+        // 点击模态框外部关闭
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+        
+        // 初始化
+        loadContacts();
+    </script>
+</body>
+</html>
+
