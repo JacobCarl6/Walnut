@@ -15,7 +15,7 @@ import sys
 import time
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import messagebox, ttk
 
 from core import app_session, logs, mem, paths
 from core import config as wt_config
@@ -371,6 +371,34 @@ class HubApp:
         self._sync_close_btn(card, state == "running")
         self._paint_card(app_id)
 
+    def _report_launch_failure(self, app_id, returncode):
+        """子进程刚启动就退出时，展示错误日志里的关键原因，避免静默失败。"""
+        name = next((a["name"] for a in APPS if a["id"] == app_id), app_id)
+        detail = ""
+        try:
+            path = logs.log_path()
+            if os.path.exists(path) and time.time() - os.path.getmtime(path) < 30:
+                with open(path, "r", encoding="utf-8", errors="replace") as f:
+                    blocks = [b.strip() for b in f.read().strip().split("\n\n") if b.strip()]
+                if blocks:
+                    lines = [ln for ln in blocks[-1].splitlines() if ln.strip()]
+                    detail = "\n".join(lines[-8:])
+        except Exception:
+            pass
+        if "PyQt5" in detail or "PyQtWebEngine" in detail:
+            hint = "缺少浏览器依赖，请执行：pip install -r requirements.txt"
+        else:
+            hint = "详情见 .data/logs/error.log"
+        self.set_tip("「%s」启动失败：%s" % (name, hint))
+        try:
+            messagebox.showerror(
+                "启动失败",
+                "「%s」启动失败（退出码 %s）\n%s\n%s" % (name, returncode, hint, detail),
+                parent=self.root,
+            )
+        except Exception:
+            pass
+
     def _poll(self):
         self._tick += 1
         now = time.time()
@@ -378,8 +406,11 @@ class HubApp:
         for app_id in list(self.launching):
             proc = self.procs.get(app_id)
             exited = proc is not None and proc.poll() is not None
-            if app_session.is_running(app_id) or exited or now - self.launching[app_id] > 15:
+            elapsed = now - self.launching[app_id]
+            if app_session.is_running(app_id) or exited or elapsed > 15:
                 self.launching.pop(app_id, None)
+                if exited and not app_session.is_running(app_id) and elapsed <= 8:
+                    self._report_launch_failure(app_id, proc.returncode)
         for app_id in list(self.procs):
             proc = self.procs.get(app_id)
             if proc is not None and proc.poll() is not None:
