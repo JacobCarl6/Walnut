@@ -1,4 +1,0 @@
-# 运行时依赖（核桃浏览器使用；其余应用只用标准库 / tkinter / Win32）
-# 需要 Python 3.9+（建议 3.12 / 3.13），仅支持 Windows。
-PyQt5==5.15.11
-PyQtWebEngine==5.15.7
