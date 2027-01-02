@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>像素峡谷 · Pixel Rift — 单机像素 MOBA</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="像素峡谷游戏画面">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="ui">
+      <!-- ======================= 标题页 ======================= -->
+      <section id="screen-title" class="screen active">
+        <div class="title-left">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>SINGLE PLAYER · PIXEL MOBA</div>
+          <h1 class="logo">
+            <span class="logo-cn">像素峡谷</span>
+            <span class="logo-en">PIXEL RIFT</span>
+          </h1>
+          <p class="tagline">3V3 单线对决 · 纯代码像素战场 · 无需联网</p>
+          <div class="title-actions">
+            <button id="btn-start" class="btn btn-primary btn-big"><span>开始对局</span><i class="arrow"></i></button>
+            <button id="btn-howto" class="btn btn-ghost">玩法说明</button>
+          </div>
+          <div class="title-tips">
+            <span><kbd>右键</kbd> / <kbd>方向键</kbd> 移动</span>
+            <span><kbd>左键</kbd> 普攻</span>
+            <span><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> 技能</span>
+          </div>
+        </div>
+        <div class="title-corner">
+          <span class="title-version">v1.0 · 离线单机版</span>
+          <button id="btn-back-center" class="chip-btn" type="button" title="返回游戏中心">⟵ 游戏中心</button>
+          <button id="btn-home" class="chip-btn" type="button" title="返回主页">⌂ 主页</button>
+          <button id="btn-mute" class="chip-btn" type="button">音效：开</button>
+        </div>
+      </section>
+
+      <!-- ======================= 选人页 ======================= -->
+      <section id="screen-select" class="screen">
+        <div class="select-head">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-dot"></span>CHOOSE YOUR HERO</div>
+            <h2 class="screen-title">选择你的英雄</h2>
+          </div>
+          <button id="btn-select-back" class="btn btn-small btn-ghost" type="button">返回大厅</button>
+        </div>
+        <div id="hero-cards" class="hero-cards"></div>
+        <div class="select-foot">
+          <div class="diff-wrap">
+            <span class="diff-label">对手强度</span>
+            <div id="diff-chips" class="diff-chips">
+              <button class="diff-chip" data-diff="easy" type="button">新手上路</button>
+              <button class="diff-chip" data-diff="normal" type="button">标准对局</button>
+              <button class="diff-chip" data-diff="hard" type="button">峡谷王者</button>
+            </div>
+            <span id="diff-desc" class="diff-desc">敌方伤害与反应速度适中，推荐首次游玩。</span>
+          </div>
+          <button id="btn-lock" class="btn btn-primary btn-lock" type="button"><span>锁定英雄 · 出征</span><i class="arrow"></i></button>
+        </div>
+      </section>
+
+      <!-- ======================= 玩法说明 ======================= -->
+      <section id="screen-help" class="screen screen-dim">
+        <div class="modal help-modal">
+          <div class="modal-head">
+            <h2 class="screen-title">玩法说明</h2>
+            <button class="btn btn-small btn-ghost modal-x" id="btn-help-close" type="button">关闭</button>
+          </div>
+          <div class="help-grid">
+            <div class="help-col">
+              <h3>操作方式</h3>
+              <ul class="key-list">
+                <li><span class="keys"><kbd>鼠标右键</kbd></span><span>点地移动（按住可跟随鼠标）</span></li>
+                <li><span class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span><span>方向键移动，也可用于走位</span></li>
+                <li><span class="keys"><kbd>鼠标左键</kbd> / <kbd>空格</kbd></span><span>普攻：自动锁定射程内的敌人</span></li>
+                <li><span class="keys"><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></span><span>技能朝鼠标方向或位置释放</span></li>
+                <li><span class="keys"><kbd>F</kbd></span><span>回城：原地引导 3 秒后回到泉水</span></li>
+                <li><span class="keys"><kbd>B</kbd></span><span>在泉水或阵亡时打开商店</span></li>
+                <li><span class="keys"><kbd>Tab</kbd></span><span>查看双方英雄数据</span></li>
+                <li><span class="keys"><kbd>Esc</kbd> / <kbd>M</kbd></span><span>暂停菜单 / 开关音效</span></li>
+              </ul>
+            </div>
+            <div class="help-col">
+              <h3>对局规则</h3>
+              <ul class="rule-list">
+                <li><b>胜利目标</b>：摧毁敌方外塔、内塔，最后击碎敌方核心水晶。我方核心被毁则失败。</li>
+                <li><b>兵线</b>：小兵每 22 秒从基地出发。补到最后一击可获得额外金币，附近队友共享经验。</li>
+                <li><b>防御塔</b>：优先攻击小兵；若你在塔下攻击敌方英雄，防御塔会立刻转火你。内塔在外国塔倒塌前无敌，核心在两座塔倒塌前无敌。</li>
+                <li><b>草丛</b>：躲进草丛会隐身，敌人靠近或你主动攻击时才会暴露。</li>
+                <li><b>野怪</b>：河道两侧营地有增益野怪。赤焰石像给伤害加成，碧波之灵给冷却缩减与回蓝，持续 75 秒。</li>
+                <li><b>成长</b>：击杀小兵、英雄、防御塔与野怪可获得金币与经验。等级提升全属性，3 级解锁终极技能，最高 12 级。</li>
+                <li><b>装备</b>：回城后在泉水按 B 购买，最多 6 件装备。阵亡时也可以逛商店。</li>
+              </ul>
+            </div>
+            <div class="help-col">
+              <h3>上手小贴士</h3>
+              <ul class="rule-list tips-list">
+                <li>开局先在泉水按 <kbd>B</kbd> 买第一件装备，再跟随兵线前进。</li>
+                <li>残血时按 <kbd>F</kbd> 回城，别在塔下硬拼；泉水会快速回复状态。</li>
+                <li>技能都有冷却与蓝耗，注意屏幕下方技能图标的倒计时。</li>
+                <li>可补刀的小兵脚下会出现白色准星标记，补掉它金币更多。</li>
+                <li>敌方防御塔射程会显示为红色虚线圆环，不要轻易越塔。</li>
+                <li>队友 Bot 会自动推线、打架、撤退和出装，你可以配合他们集火。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= 暂停 ======================= -->
+      <section id="screen-pause" class="screen screen-dim">
+        <div class="modal pause-modal">
+          <div class="eyebrow center"><span class="eyebrow-dot"></span>GAME PAUSED</div>
+          <h2 class="screen-title center">对局暂停</h2>
+          <p id="pause-sub" class="pause-sub">铁卫 · 莫格 · 00:00</p>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button"><span>继续游戏</span><i class="arrow"></i></button>
+            <button id="btn-pause-help" class="btn btn-ghost" type="button">玩法说明</button>
+            <button id="btn-pause-restart" class="btn btn-ghost" type="button">重新开始</button>
+            <button id="btn-pause-mute" class="btn btn-ghost" type="button">音效：开</button>
+            <button id="btn-pause-home" class="btn btn-ghost btn-danger" type="button">返回大厅</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= 商店 ======================= -->
+      <section id="screen-shop" class="screen screen-dim">
+        <div class="modal shop-modal">
+          <div class="modal-head shop-head">
+            <div>
+              <div class="eyebrow"><span class="eyebrow-dot"></span>SUPPLY SHOP</div>
+              <h2 class="screen-title">战备商店</h2>
+            </div>
+            <div class="shop-head-right">
+              <div class="shop-gold"><i class="coin"></i><span id="shop-gold">500</span></div>
+              <button class="btn btn-small btn-ghost modal-x" id="btn-shop-close" type="button">返回战场 (B)</button>
+            </div>
+          </div>
+          <div class="shop-body">
+            <aside class="shop-side">
+              <h3>已装备 <span id="shop-slot-count">0 / 6</span></h3>
+              <div id="shop-slots" class="shop-slots"></div>
+              <div class="shop-tip">
+                <b>购买提示</b>
+                <p>商店打开时对局暂停。装备立即生效，每件装备占用 1 格，最多携带 6 件。</p>
+                <p>金色星标是本英雄的推荐出装路线。</p>
+              </div>
+            </aside>
+            <div class="shop-main">
+              <div class="shop-main-head">
+                <h3>全部装备</h3>
+                <span id="shop-rec" class="shop-rec"></span>
+              </div>
+              <div id="shop-grid" class="shop-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================= 计分板 ======================= -->
+      <section id="screen-score" class="screen screen-dim">
+        <div class="modal score-modal">
+          <div class="modal-head">
+            <h2 class="screen-title">对局数据</h2>
+            <span class="score-hint">松开 Tab 返回游戏</span>
+          </div>
+          <div id="score-body" class="score-body"></div>
+        </div>
+      </section>
+
+      <!-- ======================= 结算 ======================= -->
+      <section id="screen-result" class="screen screen-dim result-screen">
+        <div class="modal result-modal">
+          <div id="result-badge" class="result-badge">VICTORY</div>
+          <h2 id="result-title" class="result-title">胜利</h2>
+          <p id="result-sub" class="result-sub"></p>
+          <div id="result-stats" class="result-stats"></div>
+          <div class="result-items-wrap">
+            <span class="result-items-label">最终装备</span>
+            <div id="result-items" class="result-items"></div>
+          </div>
+          <div class="result-actions">
+            <button id="btn-again" class="btn btn-primary" type="button"><span>再来一局</span><i class="arrow"></i></button>
+            <button id="btn-change" class="btn btn-ghost" type="button">更换英雄</button>
+            <button id="btn-result-home" class="btn btn-ghost" type="button">返回大厅</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================= 加载过场 ======================= -->
+    <div id="loading" aria-label="正在载入像素峡谷">
+      <div class="load-box">
+        <div class="load-mark"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="load-title">像素峡谷</div>
+        <div class="load-sub">PIXEL RIFT</div>
+        <div class="load-bar"><div class="load-fill"></div></div>
+        <div class="load-text">正在载入战场…</div>
+      </div>
+    </div>
+  </div>
+  <div id="rotate-hint">请将窗口放大至 960 × 540 以上，或横屏游玩。</div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
