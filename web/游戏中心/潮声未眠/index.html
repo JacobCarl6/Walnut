@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070a16">
+  <title>潮声未眠 · Echoes of the Tide</title>
+  <meta name="description" content="《潮声未眠》——一部发生在海边小镇雾见町的像素风视觉小说。三位可攻略角色，十个结局，一个未放完的夏天。">
+  <link rel="stylesheet" href="css/font.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <div id="stage" class="stage" data-screen="boot">
+
+      <!-- ================= TITLE ================= -->
+      <section id="title-screen" class="screen title-screen" aria-label="标题画面">
+        <canvas id="title-bg" class="title-bg" width="480" height="270"></canvas>
+        <div class="title-overlay"></div>
+        <div id="fireflies" class="fireflies" aria-hidden="true"></div>
+        <div class="title-tools">
+          <button class="tool-btn" id="btn-sound" title="开启 / 关闭声音">♪ 声音：开</button>
+          <button class="tool-btn" id="btn-fullscreen-title" title="全屏">⛶ 全屏</button>
+          <button class="tool-btn" id="btn-back-title" title="返回游戏中心">⟵ 游戏中心</button>
+          <button class="tool-btn" id="btn-home-title" title="返回主页">⌂ 主页</button>
+        </div>
+        <div class="title-inner">
+          <div class="title-head">
+            <div class="title-kicker"><i></i><span>WUJIAN TOWN · SUMMER 2026</span><i></i></div>
+            <h1 class="logo" aria-label="潮声未眠"><span>潮</span><span>声</span><span>未</span><span>眠</span></h1>
+            <div class="logo-en">ECHOES OF THE TIDE</div>
+            <p class="tagline">在夏天结束之前，把没有说完的话，交给海。</p>
+            <div class="title-chips">
+              <span class="chip">全 10 个结局</span>
+              <span class="chip">3 位可攻略角色 + 隐藏真结局</span>
+              <span class="chip" id="title-true-chip">TRUE END 未解锁</span>
+            </div>
+          </div>
+          <div class="title-bottom">
+            <div class="title-note" id="title-note">「第七卷胶片，等你回来放。」</div>
+            <nav class="title-menu" id="title-menu" aria-label="主菜单">
+              <button class="tbtn primary" data-action="new"><span class="tbtn-arrow">▶</span><span class="tbtn-label">开始新故事<small>NEW STORY</small></span><span class="tbtn-no">01</span></button>
+              <button class="tbtn" data-action="continue" id="btn-continue"><span class="tbtn-arrow">▶</span><span class="tbtn-label">继续游戏<small>CONTINUE</small></span><span class="tbtn-no">02</span></button>
+              <button class="tbtn" data-action="load"><span class="tbtn-arrow">▶</span><span class="tbtn-label">读取存档<small>LOAD</small></span><span class="tbtn-no">03</span></button>
+              <button class="tbtn" data-action="gallery"><span class="tbtn-arrow">▶</span><span class="tbtn-label">结局图鉴<small>ARCHIVE</small></span><span class="tbtn-no" id="btn-gallery-count">0/10</span></button>
+              <button class="tbtn" data-action="settings"><span class="tbtn-arrow">▶</span><span class="tbtn-label">系统设置<small>SETTINGS</small></span><span class="tbtn-no">05</span></button>
+              <button class="tbtn" data-action="credits"><span class="tbtn-arrow">▶</span><span class="tbtn-label">制作信息<small>CREDITS</small></span><span class="tbtn-no">06</span></button>
+            </nav>
+          </div>
+        </div>
+        <div class="title-footer">
+          <span>© 2026 潮声放映室 · PIXEL VISUAL NOVEL</span>
+          <span>FM 23.7 · 今晚也请把声音留给睡不着的人</span>
+        </div>
+      </section>
+
+      <!-- ================= GAME ================= -->
+      <section id="game-screen" class="screen game-screen hidden" aria-label="游戏画面">
+        <div class="bg-wrap">
+          <canvas id="bg-a" class="bg-canvas" width="480" height="270"></canvas>
+          <canvas id="bg-b" class="bg-canvas" width="480" height="270"></canvas>
+        </div>
+        <div class="weather-layer" id="weather-layer" aria-hidden="true"></div>
+        <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+        <div id="sprites" class="sprites" aria-hidden="true"></div>
+        <div class="stage-shade" aria-hidden="true"></div>
+
+        <header id="hud" class="hud">
+          <div class="hud-left">
+            <div class="hud-chip" id="hud-route"><i></i><span id="hud-route-text">序章</span></div>
+            <div class="hud-meta">
+              <span id="hud-chapter">序章 · 回到雾见町</span><i>·</i><span id="hud-date">8月1日</span><i>·</i><span id="hud-place">雾见町</span>
+            </div>
+          </div>
+          <div class="hud-right" id="hud-buttons">
+            <button class="hbtn" data-hud="log" title="回想 (B)">回想</button>
+            <button class="hbtn" data-hud="auto" id="btn-auto" title="自动播放 (A)">AUTO</button>
+            <button class="hbtn" data-hud="skip" id="btn-skip" title="快进 (Ctrl)">SKIP</button>
+            <button class="hbtn" data-hud="save" title="存档 (S)">存档</button>
+            <button class="hbtn" data-hud="load" title="读档 (L)">读档</button>
+            <button class="hbtn hbtn-icon" data-hud="menu" title="菜单 (Esc)">≡</button>
+          </div>
+        </header>
+
+        <div id="choice-layer" class="choice-layer hidden">
+          <div class="choice-prompt" id="choice-prompt"></div>
+          <div class="choice-list" id="choice-list"></div>
+        </div>
+
+        <div id="dialogue" class="dialogue">
+          <div class="name-tag hidden" id="name-tag">
+            <canvas id="name-avatar" width="40" height="40"></canvas>
+            <span id="name-text"></span>
+          </div>
+          <div class="dlg-text" id="dlg-text"></div>
+          <div class="next-arrow" id="next-arrow">▼</div>
+          <div class="dlg-hint">单击 / 空格 继续 <span>·</span> 右键菜单 <span>·</span> H 隐藏界面</div>
+        </div>
+
+        <div id="chapter-card" class="chapter-card hidden">
+          <div class="cc-inner">
+            <div class="cc-num" id="cc-num">第一幕</div>
+            <div class="cc-rule"><i></i><b>◆</b><i></i></div>
+            <div class="cc-title" id="cc-title"></div>
+            <div class="cc-sub" id="cc-sub"></div>
+            <div class="cc-hint">— 点击任意处继续 —</div>
+          </div>
+        </div>
+
+        <div id="hide-hint" class="hide-hint hidden">点击任意处恢复画面</div>
+      </section>
+
+      <!-- ================= ENDING ================= -->
+      <section id="ending-screen" class="screen ending-screen hidden" aria-label="结局画面">
+        <canvas id="ending-art" class="ending-art" width="480" height="270"></canvas>
+        <div class="ending-overlay"></div>
+        <div class="ending-inner">
+          <div class="ending-badges">
+            <span class="end-badge" id="end-badge">GOOD END</span>
+            <span class="end-no" id="end-no">01 / 10</span>
+            <span class="end-route" id="end-route">江汐线</span>
+          </div>
+          <h2 class="end-title" id="end-title">潮汐的方向</h2>
+          <p class="end-quote" id="end-quote"></p>
+          <p class="end-desc" id="end-desc"></p>
+          <div class="end-unlock hidden" id="end-unlock"></div>
+          <div class="end-stats" id="end-stats"></div>
+          <div class="end-actions">
+            <button class="pbtn primary" id="end-back-title">返回标题</button>
+            <button class="pbtn" id="end-gallery">结局图鉴</button>
+            <button class="pbtn" id="end-checkpoint">回到星潮前</button>
+          </div>
+        </div>
+        <div class="ending-footer" id="ending-footer">潮声未眠 · ENDING ARCHIVE</div>
+      </section>
+
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <!-- ================= BOOT ================= -->
+      <div id="boot" class="boot">
+        <div class="boot-reel"><i></i><i></i><i></i></div>
+        <div class="boot-logo">潮声未眠</div>
+        <div class="boot-sub">ECHOES OF THE TIDE</div>
+        <div class="boot-bar"><i></i></div>
+        <div class="boot-text">正在装片…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL ================= -->
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="1"></div>
+    <div class="modal" id="modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap"><span class="modal-deco">◆</span><h2 id="modal-title">标题</h2></div>
+        <button class="modal-x" data-close="1" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="js/art-core.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/endings-art.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/story-core.js"></script>
+  <script src="js/story-common.js"></script>
+  <script src="js/story-xi.js"></script>
+  <script src="js/story-lan.js"></script>
+  <script src="js/story-ling.js"></script>
+  <script src="js/story-true.js"></script>
+  <script src="js/x-common.js"></script>
+  <script src="js/x-xi.js"></script>
+  <script src="js/x-lan.js"></script>
+  <script src="js/x-ling.js"></script>
+  <script src="js/x-true.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

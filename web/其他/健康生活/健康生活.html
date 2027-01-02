@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>健康生活</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  min-height: 100vh;
+  padding: 24px 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(125, 211, 252, 0.45), transparent 28%),
+    radial-gradient(circle at 85% 12%, rgba(167, 139, 250, 0.35), transparent 32%),
+    radial-gradient(circle at 75% 85%, rgba(244, 114, 182, 0.28), transparent 30%),
+    radial-gradient(circle at 20% 80%, rgba(52, 211, 153, 0.35), transparent 34%),
+    linear-gradient(135deg, #0f172a 0%, #1e293b 45%, #0f172a 100%);
+  color: #e2e8f0;
+  position: relative;
+  overflow-x: hidden;
+}
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  border-radius: 9999px;
+  opacity: 0.55;
+  z-index: 0;
+  pointer-events: none;
+}
+body::before {
+  width: 560px; height: 560px;
+  background: radial-gradient(circle, rgba(56,189,248,0.42) 0%, rgba(56,189,248,0) 68%);
+  top: -120px; left: -120px;
+}
+body::after {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(167,139,250,0.38) 0%, rgba(167,139,250,0) 68%);
+  bottom: -100px; right: -100px;
+}
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 720px;
+}
+.glass-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 28px;
+  box-shadow:
+    0 10px 30px rgba(2, 6, 23, 0.45),
+    0 0 0 1px rgba(255,255,255,0.08) inset,
+    0 1px 0 rgba(255,255,255,0.25) inset;
+  overflow: hidden;
+  padding: 40px;
+}
+.glass-card::before {
+  content: "";
+  position: absolute;
+  top: -2px; left: -2px; right: -2px;
+  height: 140px;
+  background: linear-gradient(120deg, rgba(56,189,248,0.4), rgba(167,139,250,0.25), transparent);
+  border-radius: 28px 28px 0 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.back-bar{
+  margin-bottom:20px;
+}
+.back-btn{
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.22);
+  color:#e2e8f0;
+  border-radius:12px;
+  padding:8px 14px;
+  cursor:pointer;
+  transition:0.2s;
+}
+.back-btn:hover{
+  background:rgba(255,255,255,0.18);
+}
+/* 首页样式 */
+.home-header{
+  text-align:center;
+  margin-bottom:40px;
+}
+.home-sub{
+  font-size:12px;
+  letter-spacing:0.3em;
+  color:rgba(125,211,252,0.8);
+  margin-bottom:8px;
+}
+.home-title{
+  font-size:36px;
+  font-weight:800;
+  background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom:12px;
+}
+.home-desc{
+  font-size:15px;
+  color:rgba(203,213,225,0.8);
+}
+.home-buttons{
+  display:grid;
+  gap:16px;
+}
+.home-card-btn{
+  width:100%;
+  padding:24px 20px;
+  text-align:left;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.16);
+  border-radius:18px;
+  cursor:pointer;
+  transition:0.25s;
+}
+.home-card-btn:hover{
+  transform:translateY(-3px);
+  background:rgba(255,255,255,0.14);
+  border-color:rgba(255,255,255,0.3);
+}
+.home-card-btn h3{
+  font-size:20px;
+  margin-bottom:6px;
+  color:#f8fafc;
+}
+.home-card-btn p{
+  font-size:14px;
+  color:#cbd5e1;
+}
+/* 模块容器，默认隐藏 */
+.module{
+  display:none;
+}
+/* ======饮食健康模块样式====== */
+.glass-panel {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  padding: 24px;
+  margin-bottom: 20px;
+}
+.lang-row {
+  text-align: right;
+  margin-bottom: 16px;
+}
+.lang-btn {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #e2e8f0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  transition: all .25s ease;
+  cursor: pointer;
+}
+.lang-btn:hover {
+  background: rgba(255,255,255,0.22);
+  transform: translateY(-2px);
+}
+.title-gradient {
+  background: linear-gradient(90deg, #7dd3fc, #c4b5fd, #f9a8d4);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.header-block {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.sub-heading {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  color: rgba(125,211,252,0.8);
+  margin-bottom: 8px;
+}
+h1 {
+  font-size: 36px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.desc-text {
+  font-size: 15px;
+  color: rgba(203, 213, 225, 0.8);
+}
+.label-title {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f1f5f9;
+  margin-bottom: 12px;
+  letter-spacing: 1px;
+}
+.custom-select {
+  width: 100%;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #f1f5f9;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-size: 15px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #cbd5e1 50%),
+    linear-gradient(135deg, #cbd5e1 50%, transparent 50%);
+  background-position:
+    calc(100% - 22px) calc(1em + 2px),
+    calc(100% - 18px) calc(1em + 2px);
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+  transition: all .25s ease;
+}
+.custom-select:hover,
+.custom-select:focus {
+  border-color: rgba(125,211,252,0.6);
+  box-shadow: 0 0 0 4px rgba(125,211,252,0.18);
+  outline: none;
+}
+.custom-select option {
+  background: #1e293b;
+  color: #f1f5f9;
+}
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+@media (min-width:768px) {
+  .food-grid { grid-template-columns: repeat(4, 1fr); }
+}
+.food-card {
+  position: relative;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  cursor: pointer;
+  transition: all .25s ease;
+  user-select: none;
+  overflow: hidden;
+}
+.food-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(125,211,252,0.25), rgba(167,139,250,0.2));
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.food-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.35);
+}
+.food-card:hover::before { opacity: 1; }
+.food-card .inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.food-card input { display: none; }
+.check-icon {
+  width: 20px; height: 20px;
+  border-radius: 7px;
+  border: 1.5px solid rgba(255,255,255,0.4);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,0.08);
+  transition: all .2s ease;
+  flex-shrink: 0;
+}
+.check-icon::after {
+  content: "";
+  width: 10px; height: 6px;
+  border-left: 2px solid #0f172a;
+  border-bottom: 2px solid #0f172a;
+  transform: rotate(-45deg) translate(1px, -1px);
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.food-card input:checked + .check-icon {
+  background: linear-gradient(135deg, #7dd3fc, #a78bfa);
+  border-color: transparent;
+  box-shadow: 0 6px 18px rgba(125,211,252,0.45);
+}
+.food-card input:checked + .check-icon::after { opacity: 1; }
+.food-num {
+  font-size: 12px;
+  color: rgba(148,163,184,0.7);
+}
+.food-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+.btn-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap:12px;
+  margin-bottom:24px;
+}
+.btn-primary {
+  position: relative;
+  background: linear-gradient(135deg, #38bdf8 0%, #a78bfa 50%, #f472b6 100%);
+  color: #0f172a;
+  font-weight: 700;
+  border-radius: 16px;
+  padding: 15px;
+  letter-spacing: 0.3px;
+  border: none;
+  box-shadow: 0 10px 30px rgba(125,211,252,0.35);
+  transition: all .3s ease;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(125,211,252,0.45);
+}
+.btn-primary:active { transform: translateY(0); }
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.22);
+  color: #e2e8f0;
+  border-radius: 16px;
+  padding: 15px;
+  transition: all .25s ease;
+  cursor: pointer;
+}
+.btn-ghost:hover {
+  background: rgba(255,255,255,0.16);
+  border-color: rgba(255,255,255,0.4);
+  transform: translateY(-2px);
+}
+.result-card {
+  border-radius: 22px;
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  display: none;
+}
+.result-card.show {
+  display: block;
+  animation: fadeUp .4s ease both;
+}
+@keyframes fadeUp {
+  from { opacity:0; transform: translateY(14px); }
+  to { opacity:1; transform: translateY(0); }
+}
+.result-good {
+  background: linear-gradient(135deg, rgba(52,211,153,0.22), rgba(16,185,129,0.12));
+  border: 1px solid rgba(52,211,153,0.45);
+  box-shadow: 0 10px 30px rgba(16,185,129,0.25);
+}
+.result-normal {
+  background: linear-gradient(135deg, rgba(250,204,21,0.22), rgba(245,158,11,0.12));
+  border: 1px solid rgba(250,204,21,0.45);
+  box-shadow: 0 10px 30px rgba(245,158,11,0.25);
+}
+.result-bad {
+  background: linear-gradient(135deg, rgba(248,113,113,0.22), rgba(244,63,94,0.12));
+  border: 1px solid rgba(248,113,113,0.45);
+  box-shadow: 0 10px 30px rgba(244,63,94,0.25);
+}
+.result-card::before {
+  content: "";
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.28), transparent 70%);
+  pointer-events: none;
+}
+.result-inner {
+  position: relative;
+  z-index:1;
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+.result-icon {
+  width:46px;
+  height:46px;
+  border-radius:14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  background: rgba(255,255,255,0.18);
+  border:1px solid rgba(255,255,255,0.3);
+  flex-shrink:0;
+}
+.result-block h4 {
+  font-size:11px;
+  letter-spacing:0.25em;
+  color:rgba(226,232,240,0.8);
+  margin-bottom:4px;
+}
+.result-title {
+  font-size:22px;
+  font-weight:bold;
+  color:#fff;
+  margin-bottom:8px;
+}
+.result-desc {
+  font-size:15px;
+  line-height:1.6;
+  color:rgba(241,245,249,0.9);
+}
+.footer-tip {
+  text-align:center;
+  margin-top:24px;
+  font-size:12px;
+  color:rgba(148,163,184,0.7);
+}
+.zh { display:none; }
+.en { display:block; }
+/* =====睡眠模块样式===== */
+.question-block {
+  margin-bottom: 26px;
+}
+.question-text {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: #e2e8f0;
+  line-height: 1.6;
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-item {
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: 0.22s ease;
+}
+.option-item:hover {
+  background: rgba(255,255,255,0.14);
+}
+.option-item.selected {
+  background: rgba(167, 139, 250, 0.28);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+.btn-wrap {
+  text-align: center;
+  margin-top: 36px;
+}
+.sleep-result-box {
+  margin-top: 32px;
+  padding: 24px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.14);
+  display: none;
+}
+.sleep-result-title {
+  font-size: 20px;
+  margin-bottom: 12px;
+  color: #f8fafc;
+}
+.sleep-result-desc {
+  line-height: 1.7;
+  color: #cbd5e1;
+}
+.sleep-score-text {
+  margin: 8px 0 16px;
+  font-size: 17px;
+}
+/* =====番茄钟模块样式===== */
+.tomato-wrap{
+  text-align:center;
+}
+.tomato-header-title {
+  font-size: 14px;
+  letter-spacing: 0.32em;
+  color: rgba(226, 232, 240, 0.75);
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+.tomato-mode-text {
+  font-size: 18px;
+  margin-bottom: 16px;
+  color: #cbd5e1;
+}
+.tomato-time-display {
+  font-size: 88px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin: 20px 0 32px;
+  color: #f8fafc;
+}
+.tomato-btn-group {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tomato-control-row {
+  margin-top: 30px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.time-btn,
+.melody-toggle-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.08);
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: 0.2s;
+  font-size: 14px;
+}
+.time-btn.active,
+.melody-toggle-btn.active {
+  background: rgba(167, 139, 250, 0.28);
+  border-color: rgba(167, 139, 250, 0.4);
+}
+.time-btn:hover:not(.active),
+.melody-toggle-btn:hover:not(.active) {
+  background: rgba(255,255,255,0.14);
+}
+@media (max-width: 460px) {
+  .tomato-time-display {
+    font-size: 64px;
+  }
+  .glass-card {
+    padding: 28px 20px;
+  }
+  h1{font-size:28px;}
+  .home-title{font-size:28px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="glass-card">
+    <!-- 返回栏：移除默认隐藏，永久显示 -->
+    <div class="back-bar" id="backBar">
+      <button class="back-btn" id="backHomeBtn">← 返回核桃浏览器首页</button>
+    </div>
+    <!-- ==========首页========== -->
+    <div id="homePage">
+      <div class="home-header">
+        <div class="home-sub">HEALTH LIFE</div>
+        <h1 class="home-title">健康生活</h1>
+        <p class="home-desc">饮食 · 睡眠 · 专注计时，守护你的日常身心健康</p>
+      </div>
+      <div class="home-buttons">
+        <button class="home-card-btn" data-module="diet">
+          <h3>🍃 饮食健康测试</h3>
+          <p>选择今日心情与食物，获取饮食与情绪综合健康评估，支持中英文切换</p>
+        </button>
+        <button class="home-card-btn" data-module="sleep">
+          <h3>🌙 睡眠质量自测</h3>
+          <p>5道睡眠问卷，评估你的睡眠得分，给到改善睡眠的建议</p>
+        </button>
+        <button class="home-card-btn" data-module="pomodoro">
+          <h3>⏱️ 番茄专注计时器</h3>
+          <p>多档倒计时，内置循环钢琴背景旋律，专注休息一键切换</p>
+        </button>
+      </div>
+    </div>
+    <!-- ==========模块1：饮食健康========== -->
+    <div id="dietModule" class="module">
+      <div class="lang-row">
+        <button id="langBtn" class="lang-btn">中文</button>
+      </div>
+      <div class="header-block">
+        <div class="sub-heading">DAILY WELLNESS CHECK</div>
+        <h1 class="title-gradient">🌿 <span class="zh">每日健康小测试</span><span class="en">Daily Health Check</span></h1>
+        <p class="desc-text">
+          <span class="zh">用一分钟看看今天的心情与饮食状态，给自己一点温柔提醒。</span>
+          <span class="en">Take one minute to check your mood and diet, and get a gentle wellness reminder.</span>
+        </p>
+      </div>
+      <div class="glass-panel">
+        <label class="label-title">
+          <span class="zh">今天的心情</span>
+          <span class="en">How do you feel today</span>
+        </label>
+        <select id="mood" class="custom-select">
+          <option value="happy">😊 Happy & Relaxed</option>
+          <option value="normal">😐 Neutral</option>
+          <option value="tired">😮‍💨 Tired</option>
+          <option value="anxious">😰 Anxious</option>
+          <option value="down">😞 Depressed / Down</option>
+        </select>
+      </div>
+      <div class="glass-panel">
+        <label class="label-title">
+          <span class="zh">今天摄入的食物（可多选）</span>
+          <span class="en">Food consumed today (multiple choice)</span>
+        </label>
+        <div class="food-grid">
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="vegetable">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">01</div>
+                <div class="food-name"><span class="zh">蔬菜</span><span class="en">Vegetables</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="fruit">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">02</div>
+                <div class="food-name"><span class="zh">水果</span><span class="en">Fruits</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="protein">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">03</div>
+                <div class="food-name"><span class="zh">肉/蛋/鱼虾</span><span class="en">Meat / Egg / Fish</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="grain">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">04</div>
+                <div class="food-name"><span class="zh">粗粮杂粮</span><span class="en">Whole grains</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="fried">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">05</div>
+                <div class="food-name"><span class="zh">油炸食品</span><span class="en">Fried food</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="sweet">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">06</div>
+                <div class="food-name"><span class="zh">甜食/奶茶</span><span class="en">Sweets / Milk tea</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="soda">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">07</div>
+                <div class="food-name"><span class="zh">碳酸饮料</span><span class="en">Soda drinks</span></div>
+              </div>
+            </div>
+          </label>
+          <label class="food-card">
+            <div class="inner">
+              <input type="checkbox" value="processed">
+              <span class="check-icon"></span>
+              <div>
+                <div class="food-num">08</div>
+                <div class="food-name"><span class="zh">加工零食</span><span class="en">Processed snacks</span></div>
+              </div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="submitBtn" class="btn-primary">
+          <span class="zh">查看健康评估</span><span class="en">Get Health Report</span>
+        </button>
+        <button id="resetBtn" class="btn-ghost">
+          <span class="zh">重新测试</span><span class="en">Restart</span>
+        </button>
+      </div>
+      <div id="resultBox" class="result-card">
+        <div class="result-inner">
+          <div class="result-icon" id="resultIcon">✨</div>
+          <div class="result-block">
+            <h4><span class="zh">今日评估</span><span class="en">TODAY'S ASSESSMENT</span></h4>
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-desc" id="resultText"></div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-tip">
+        <span class="zh">纯前端健康测试 · 数据仅保存在本次会话中</span>
+        <span class="en">Front-end wellness test · Data stays in this session</span>
+      </div>
+    </div>
+    <!-- ==========模块2：睡眠自测========== -->
+    <div id="sleepModule" class="module">
+      <div class="header-block">
+        <div class="sub-heading">SLEEP TEST</div>
+        <h1 style="font-size:26px;" class="title-gradient">睡眠质量自测</h1>
+      </div>
+      <div id="sleepQuizWrap">
+        <div class="question-block" data-q="0">
+          <div class="question-text">1. 你每晚大概能睡多久？</div>
+          <div class="options">
+            <div class="option-item" data-score="0">少于5小时</div>
+            <div class="option-item" data-score="1">5～6小时</div>
+            <div class="option-item" data-score="2">6～7小时</div>
+            <div class="option-item" data-score="3">7～9小时</div>
+            <div class="option-item" data-score="2">9小时以上</div>
+          </div>
+        </div>
+        <div class="question-block" data-q="1">
+          <div class="question-text">2. 入睡需要多长时间？</div>
+          <div class="options">
+            <div class="option-item" data-score="0">超过60分钟</div>
+            <div class="option-item" data-score="1">30～60分钟</div>
+            <div class="option-item" data-score="2">15～30分钟</div>
+            <div class="option-item" data-score="3">15分钟以内</div>
+          </div>
+        </div>
+        <div class="question-block" data-q="2">
+          <div class="question-text">3. 夜里会不会频繁醒过来？</div>
+          <div class="options">
+            <div class="option-item" data-score="0">经常醒，很难再睡着</div>
+            <div class="option-item" data-score="1">每晚醒2次及以上</div>
+            <div class="option-item" data-score="2">偶尔醒一次，很快入睡</div>
+            <div class="option-item" data-score="3">几乎不醒</div>
+          </div>
+        </div>
+        <div class="question-block" data-q="3">
+          <div class="question-text">4. 早上醒来之后的感受？</div>
+          <div class="options">
+            <div class="option-item" data-score="0">非常疲惫，不想起床</div>
+            <div class="option-item" data-score="1">有点累，昏沉</div>
+            <div class="option-item" data-score="2">一般，慢慢恢复精神</div>
+            <div class="option-item" data-score="3">清爽，精力充足</div>
+          </div>
+        </div>
+        <div class="question-block" data-q="4">
+          <div class="question-text">5. 白天容易犯困、打瞌睡吗？</div>
+          <div class="options">
+            <div class="option-item" data-score="0">经常不自觉犯困</div>
+            <div class="option-item" data-score="1">每天都想打瞌睡</div>
+            <div class="option-item" data-score="2">偶尔犯困</div>
+            <div class="option-item" data-score="3">很少犯困</div>
+          </div>
+        </div>
+        <div class="btn-wrap">
+          <button class="btn btn-primary" id="calcSleepBtn">查看结果</button>
+        </div>
+      </div>
+      <div class="sleep-result-box" id="sleepResultBox">
+        <div class="sleep-result-title">你的睡眠评估</div>
+        <div class="sleep-score-text" id="sleepScoreText"></div>
+        <div class="sleep-result-desc" id="sleepResultText"></div>
+        <div class="btn-wrap" style="margin-top:24px;">
+          <button class="btn btn-primary" id="restartSleepBtn">重新测试</button>
+        </div>
+      </div>
+    </div>
+    <!-- ==========模块3：番茄钟========== -->
+    <div id="pomodoroModule" class="module tomato-wrap">
+      <div class="tomato-header-title">Pomodoro Timer</div>
+      <div class="tomato-mode-text" id="modeText">Focus 25min</div>
+      <div class="tomato-time-display" id="timeBox">25:00</div>
+      <div class="tomato-btn-group">
+        <button class="btn btn-primary" id="startBtn">Start</button>
+        <button class="btn btn-ghost" id="pauseBtn">Pause</button>
+        <button class="btn btn-ghost" id="resetBtn">Reset</button>
+      </div>
+      <div class="tomato-control-row">
+        <button class="time-btn" data-min="15">15 min</button>
+        <button class="time-btn active" data-min="25">25 min</button>
+        <button class="time-btn" data-min="30">30 min</button>
+        <button class="time-btn" data-min="60">60 min</button>
+        <button class="time-btn" data-min="5">Break 5min</button>
+        <button class="melody-toggle-btn active" id="melodyToggle">Melody: ON</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+// =====================页面路由控制=====================
+const homePage = document.getElementById('homePage');
+const backBar = document.getElementById('backBar');
+const backHomeBtn = document.getElementById('backHomeBtn');
+const dietModule = document.getElementById('dietModule');
+const sleepModule = document.getElementById('sleepModule');
+const pomodoroModule = document.getElementById('pomodoroModule');
+const homeBtns = document.querySelectorAll('.home-card-btn');
+// 重置全部模块状态
+function resetAllModules(){
+  // 饮食模块重置
+  document.getElementById('mood').value = "happy";
+  document.querySelectorAll('.food-grid input').forEach(i=>i.checked=false);
+  document.getElementById('resultBox').classList.remove('show');
+  //睡眠模块重置
+  sleepAnswers = {};
+  document.querySelectorAll('.option-item').forEach(o=>o.classList.remove('selected'));
+  document.getElementById('sleepQuizWrap').style.display = "block";
+  document.getElementById('sleepResultBox').style.display = "none";
+  //番茄钟重置
+  pauseTimer();
+  selectedMinutes = 25;
+  remaining = selectedMinutes*60;
+  timeBtns.forEach(b=>b.classList.remove('active'));
+  document.querySelector('.time-btn[data-min="25"]').classList.add('active');
+  melodyEnabled = true;
+  melodyToggle.classList.add('active');
+  melodyToggle.innerText = "Melody: ON";
+  render();
+}
+//打开模块
+homeBtns.forEach(btn=>{
+  btn.onclick = ()=>{
+    const mod = btn.dataset.module;
+    homePage.style.display = 'none';
+    resetAllModules();
+    dietModule.style.display = 'none';
+    sleepModule.style.display = 'none';
+    pomodoroModule.style.display = 'none';
+    if(mod === "diet") dietModule.style.display = 'block';
+    if(mod === "sleep") sleepModule.style.display = 'block';
+    if(mod === "pomodoro") pomodoroModule.style.display = 'block';
+  }
+})
+//返回首页（向上一层回到home.html）
+backHomeBtn.onclick = ()=>{
+  resetAllModules();
+  window.location.href = "../../home.html";
+}
+// =====================饮食健康模块JS=====================
+const submitBtn = document.getElementById('submitBtn');
+const resetBtn = document.getElementById('resetBtn');
+const resultBox = document.getElementById('resultBox');
+const resultTitle = document.getElementById('resultTitle');
+const resultText = document.getElementById('resultText');
+const resultIcon = document.getElementById('resultIcon');
+const langBtn = document.getElementById('langBtn');
+const moodSelect = document.getElementById('mood');
+const moodOptions = {
+  en: [
+    {v:"happy", t:"😊 Happy & Relaxed"},
+    {v:"normal", t:"😐 Neutral"},
+    {v:"tired", t:"😮‍💨 Tired"},
+    {v:"anxious", t:"😰 Anxious"},
+    {v:"down", t:"😞 Depressed / Down"}
+  ],
+  zh: [
+    {v:"happy", t:"😊 开心舒畅"},
+    {v:"normal", t:"😐 平平淡淡"},
+    {v:"tired", t:"😮‍💨 疲惫乏力"},
+    {v:"anxious", t:"😰 焦虑烦躁"},
+    {v:"down", t:"😞 低落郁闷"}
+  ]
+};
+let isZh = false;
+function switchLang(zhMode) {
+  isZh = zhMode;
+  document.querySelectorAll('.zh').forEach(el=>el.style.display = isZh ? 'block':'none');
+  document.querySelectorAll('.en').forEach(el=>el.style.display = isZh ? 'none':'block');
+  langBtn.innerText = isZh ? "English" : "中文";
+  const saveVal = moodSelect.value;
+  moodSelect.innerHTML = "";
+  const list = isZh ? moodOptions.zh : moodOptions.en;
+  list.forEach(item=>{
+    const opt = document.createElement('option');
+    opt.value = item.v;
+    opt.textContent = item.t;
+    moodSelect.appendChild(opt);
+  })
+  moodSelect.value = saveVal;
+  resultBox.classList.remove('show');
+}
+langBtn.onclick = ()=> switchLang(!isZh);
+submitBtn.onclick = function () {
+  const mood = moodSelect.value;
+  const foods = [];
+  document.querySelectorAll('.food-grid input:checked').forEach(item => {
+    foods.push(item.value);
+  });
+  let score = 0;
+  if (mood === 'happy') score += 3;
+  else if (mood === 'normal') score += 2;
+  else if (mood === 'tired') score += 1;
+  else if (mood === 'anxious') score += 0;
+  else if (mood === 'down') score -= 1;
+  if (foods.includes('vegetable')) score += 2;
+  if (foods.includes('fruit')) score += 2;
+  if (foods.includes('protein')) score += 2;
+  if (foods.includes('grain')) score += 2;
+  if (foods.includes('fried')) score -= 2;
+  if (foods.includes('sweet')) score -= 2;
+  if (foods.includes('soda')) score -= 2;
+  if (foods.includes('processed')) score -= 1;
+  let level, icon, titleCN, tipCN, titleEN, tipEN;
+  if (score >= 7) {
+    level = 'result-good';
+    icon = '✨';
+    titleCN = '今日状态很棒';
+    tipCN = '你的心情不错，饮食搭配也比较健康。继续保持规律作息、多喝水，并给自己一点放松时间。';
+    titleEN = 'Great condition today';
+    tipEN = "You're in a good mood and your diet is balanced. Keep a regular routine, drink enough water, and give yourself some relaxation time.";
+  } else if (score >= 3) {
+    level = 'result-normal';
+    icon = '🌱';
+    titleCN = '状态中等，可以优化';
+    tipCN = '整体还算平稳。建议减少油炸和甜食，多补充蔬菜、水果和优质蛋白，有空散步或深呼吸。';
+    titleEN = 'Moderate status, keep improving';
+    tipEN = "Things are stable. Try less fried food and sweets, eat more vegetables, fruits and quality protein. Take a walk or breathe deeply when you can.";
+  } else {
+    level = 'result-bad';
+    icon = '💛';
+    titleCN = '需要多关心自己';
+    tipCN = "今天的情绪或饮食需要被照顾。尽量早点休息，少吃重口零食，出门走走，把注意力放回自己身上。";
+    titleEN = 'Need more self‑care';
+    tipEN = "Your mood or diet needs care today. Rest early, reduce heavy snacks and go outside to focus on yourself.";
+  }
+  resultBox.className = 'result‑card show ' + level;
+  resultIcon.textContent = icon;
+  resultTitle.textContent = isZh ? titleCN : titleEN;
+  resultText.textContent = isZh ? tipCN : tipEN;
+};
+resetBtn.onclick = function () {
+  moodSelect.value = 'happy';
+  document.querySelectorAll('.food-grid input').forEach(item => item.checked = false);
+  resultBox.classList.remove('show');
+};
+switchLang(false);
+// =====================睡眠自测模块JS=====================
+const sleepQuizWrap = document.getElementById('sleepQuizWrap');
+const sleepResultBox = document.getElementById('sleepResultBox');
+const sleepScoreText = document.getElementById('sleepScoreText');
+const sleepResultText = document.getElementById('sleepResultText');
+const calcSleepBtn = document.getElementById('calcSleepBtn');
+const restartSleepBtn = document.getElementById('restartSleepBtn');
+const sleepQuestions = document.querySelectorAll('#sleepModule .question‑block');
+let sleepAnswers = {};
+const sleepResultMap = [
+  { min:0, max:4, title:"睡眠质量较差", tip:"你的睡眠问题比较明显。建议固定作息，睡前一小时远离手机，不要熬夜；如果长期失眠、心慌，建议寻求医生帮助。" },
+  { min:5, max:8, title:"睡眠质量一般", tip:"睡眠有不少短板。尽量稳住入睡时间，减少睡前刷短视频，下午之后不喝咖啡、浓茶。" },
+  { min:9, max:12, title:"睡眠质量良好", tip:"整体还算不错。可以继续保持规律作息，尽量稳定睡觉和起床时间，减少周末补觉。" },
+  { min:13, max:15, title:"睡眠质量优秀", tip:"恭喜！你的睡眠状态很好，继续维持现在的睡眠习惯，保持稳定作息就可以。" }
+];
+document.querySelectorAll('#sleepModule .option‑item').forEach(item=>{
+  item.onclick = ()=>{
+    const qBlock = item.closest('.question‑block');
+    const qid = qBlock.dataset.q;
+    qBlock.querySelectorAll('.option‑item').forEach(o=>o.classList.remove('selected'));
+    item.classList.add('selected');
+    sleepAnswers[qid] = Number(item.dataset.score);
+  }
+})
+calcSleepBtn.onclick = ()=>{
+  if(Object.keys(sleepAnswers).length < sleepQuestions.length){
+    alert("请把所有题目选择完成！");
+    return;
+  }
+  let total = 0;
+  for(let k in sleepAnswers) total += sleepAnswers[k];
+  let res = sleepResultMap.find(r=> total >= r.min && total <= r.max);
+  sleepScoreText.innerText = `总分：${total} / 15`;
+  sleepResultText.innerHTML = `<strong>${res.title}</strong><br><br>${res.tip}`;
+  sleepQuizWrap.style.display = "none";
+  sleepResultBox.style.display = "block";
+}
+restartSleepBtn.onclick = ()=>{
+  sleepAnswers = {};
+  document.querySelectorAll('#sleepModule .option‑item').forEach(o=>o.classList.remove('selected'));
+  sleepQuizWrap.style.display = "block";
+  sleepResultBox.style.display = "none";
+}
+// =====================番茄钟模块JS=====================
+const timeBox = document.getElementById('timeBox');
+const modeText = document.getElementById('modeText');
+const startBtn = document.querySelector('#pomodoroModule #startBtn');
+const pauseBtn = document.querySelector('#pomodoroModule #pauseBtn');
+const resetBtnTomato = document.querySelector('#pomodoroModule #resetBtn');
+const timeBtns = document.querySelectorAll('.time-btn');
+const melodyToggle = document.getElementById('melodyToggle');
+let selectedMinutes = 25;
+let remaining = selectedMinutes * 60;
+let timerId = null;
+let isRunning = false;
+let melodyEnabled = true;
+let audioCtx = null;
+let melodyTimer = null;
+let noteIndex = 0;
+const melody = [
+  [261.63, 0.35],
+  [261.63, 0.35],
+  [392.00, 0.35],
+  [392.00, 0.35],
+  [440.00, 0.35],
+  [440.00, 0.35],
+  [392.00, 0.70],
+  [349.23, 0.35],
+  [349.23, 0.35],
+  [329.63, 0.35],
+  [329.63, 0.35],
+  [293.67, 0.35],
+  [293.67, 0.35],
+  [261.63, 0.70]
+];
+function playNote(freq, duration) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = freq;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+function playMelodyLoop() {
+  if (!isRunning || !melodyEnabled) return;
+  const [freq, dur] = melody[noteIndex];
+  playNote(freq, dur);
+  noteIndex++;
+  if (noteIndex >= melody.length) noteIndex = 0;
+  melodyTimer = setTimeout(playMelodyLoop, dur * 1000);
+}
+function playBeep() {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.value = 880;
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.4);
+}
+function formatTime(s) {
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return `${m}:${sec}`;
+}
+function render() {
+  timeBox.textContent = formatTime(remaining);
+  modeText.textContent = `${selectedMinutes} min Timer`;
+}
+function startTimer() {
+  if (isRunning) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  isRunning = true;
+  timerId = setInterval(() => {
+    remaining--;
+    render();
+    if (remaining <= 0) {
+      clearInterval(timerId);
+      clearTimeout(melodyTimer);
+      isRunning = false;
+      playBeep();
+      alert('Time up!');
+    }
+  }, 1000);
+  noteIndex = 0;
+  playMelodyLoop();
+}
+function pauseTimer() {
+  clearInterval(timerId);
+  clearTimeout(melodyTimer);
+  isRunning = false;
+}
+function resetTimer() {
+  pauseTimer();
+  remaining = selectedMinutes * 60;
+  render();
+}
+timeBtns.forEach(btn => {
+  btn.onclick = () => {
+    pauseTimer();
+    selectedMinutes = Number(btn.dataset.min);
+    remaining = selectedMinutes * 60;
+    timeBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  };
+});
+melodyToggle.onclick = () => {
+  melodyEnabled = !melodyEnabled;
+  melodyToggle.classList.toggle('active', melodyEnabled);
+  melodyToggle.innerText = melodyEnabled ? "Melody: ON" : "Melody: OFF";
+  if (!melodyEnabled) {
+    clearTimeout(melodyTimer);
+  } else {
+    if(isRunning){
+      noteIndex = 0;
+      playMelodyLoop();
+    }
+  }
+};
+startBtn.onclick = startTimer;
+pauseBtn.onclick = pauseTimer;
+resetBtnTomato.onclick = resetTimer;
+render();
+</script>
+</body>
+</html>
